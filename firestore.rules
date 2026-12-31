@@ -9,17 +9,17 @@ service cloud.firestore {
     }
 
     function isSuperOwner() {
-      return isSignedIn() && request.auth.token.email == 'bengamers494@gmail.com';
+      return isSignedIn() && request.auth.token.email.lower() == 'bengamers494@gmail.com';
     }
 
     function staffDocExists() {
-      return isSignedIn() && exists(/databases/$(database)/documents/staff/$(request.auth.token.email));
+      return isSignedIn() && exists(/databases/$(database)/documents/staff/$(request.auth.token.email.lower()));
     }
 
     function getStaffRole() {
       return isSuperOwner()
         ? 'owner'
-        : (staffDocExists() ? get(/databases/$(database)/documents/staff/$(request.auth.token.email)).data.role : 'none');
+        : (staffDocExists() ? get(/databases/$(database)/documents/staff/$(request.auth.token.email.lower())).data.role : 'none');
     }
 
     function isOwner() {
@@ -186,7 +186,7 @@ service cloud.firestore {
 
     // 5. STAFF COLLECTION
     match /staff/{email} {
-      allow get: if isSignedIn() && (request.auth.token.email == email || isOwner());
+      allow get: if isSignedIn() && (request.auth.token.email.lower() == email || isOwner());
       allow list: if isOwner();
       allow create, update, delete: if isOwner() &&
                                        (request.resource == null || request.resource.data.role in ['owner', 'rate_manager', 'product_manager', 'support', 'viewer']);
